@@ -1,0 +1,138 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  background: #0b1020;
+  color: #e8ecf5;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#app {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  height: 100vh;
+}
+
+#tablero {
+  background: #131a2e;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-right: 1px solid #1f2a44;
+}
+
+#tablero h1 {
+  font-size: 1.3rem;
+  color: #7cc4ff;
+  border-bottom: 2px solid #1f2a44;
+  padding-bottom: 8px;
+}
+
+#selector-geometrias {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+#selector-geometrias button {
+  padding: 8px;
+  background: #1a2340;
+  color: #e8ecf5;
+  border: 1px solid #2a3660;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: all 0.2s;
+}
+
+#selector-geometrias button:hover {
+  background: #24315a;
+  border-color: #4a7bff;
+}
+
+#selector-geometrias button.activo {
+  background: #2a4bff;
+  border-color: #7cc4ff;
+}
+
+#paso-actual {
+  background: #1a2340;
+  padding: 16px;
+  border-radius: 8px;
+  flex: 1;
+}
+
+#paso-titulo {
+  font-size: 1.1rem;
+  color: #7cc4ff;
+  margin-bottom: 12px;
+}
+
+#paso-contenido {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-bottom: 12px;
+  color: #c8d4f0;
+}
+
+#paso-tutor {
+  font-size: 0.9rem;
+  color: #a0b4e0;
+  font-style: italic;
+  border-left: 3px solid #4a7bff;
+  padding-left: 10px;
+  margin-top: 12px;
+}
+
+#controles {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+#controles button {
+  padding: 8px 14px;
+  background: #2a4bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+#controles button:disabled {
+  background: #2a3660;
+  cursor: not-allowed;
+}
+
+#indicador-paso {
+  font-size: 0.85rem;
+  color: #a0b4e0;
+}
+
+#simulacion {
+  position: relative;
+  background: #0b1020;
+}
+
+#simulacion canvas {
+  display: block;
+}
+
+/* Estilos para el HUD de los ejes */
+#hud-ejes {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  width: 120px;
+  height: 120px;
+  pointer-events: none; /* Para que no bloquee el mouse al rotar la cámara */
+  z-index: 100;         /* Para que siempre esté por encima de la simulación 3D */
+  background: rgba(19, 26, 46, 0.7); /* Fondo semitransparente para que resalte */
+  border-radius: 50%;
+  border: 1px solid #2a3660;
+}

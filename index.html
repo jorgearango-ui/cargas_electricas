@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simulador de Electrostática</title>
+  <link rel="stylesheet" href="estilo.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  
+  <!-- Scripts necesarios para WebXR -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/webxr/VRButton.js"></script>
+
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+</head>
+<body>
+  <div id="app">
+    <aside id="tablero">
+      <h1>Tablero</h1>
+      <div id="selector-geometrias"></div>
+      <div id="paso-actual">
+        <h2 id="paso-titulo"></h2>
+        <div id="paso-contenido"></div>
+        <p id="paso-tutor"></p>
+      </div>
+      <div id="controles">
+        <button id="btn-anterior">◀ Anterior</button>
+        <span id="indicador-paso"></span>
+        <button id="btn-siguiente">Siguiente ▶</button>
+      </div>
+    </aside>
+    
+    <!-- El contenedor de la simulación 3D -->
+    <main id="simulacion"></main>
+  </div>
+  
+  <script src="app.js"></script>
+</body>
+</html>
