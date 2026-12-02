@@ -1,4 +1,4 @@
-// web/app.js
+// app.js
 
 const geometrias = ["carga_puntual", "esfera_solida", "anillo", "cascara_esferica"];
 let guionActual = null;
@@ -17,7 +17,14 @@ function initThree() {
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(contenedor.clientWidth, contenedor.clientHeight);
+  
+  // ---- ACTIVAR WEBXR ----
+  renderer.xr.enabled = true;
+  
   contenedor.appendChild(renderer.domElement);
+
+  // Botón para entrar a VR
+  document.body.appendChild( VRButton.createButton( renderer ) );
 
   controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -36,7 +43,7 @@ function initThree() {
   const ejes = new THREE.AxesHelper(3);
   scene.add(ejes);
 
-  // Letras de los ejes (usando sprites con textura de canvas)
+  // Letras de los ejes (Sprites)
   function crearLetra(texto, color, x, y, z) {
     const canvas = document.createElement('canvas');
     canvas.width = 128;
@@ -67,13 +74,12 @@ function initThree() {
     renderer.setSize(c.clientWidth, c.clientHeight);
   });
 
-  animate();
-}
-
-function animate() {
-  requestAnimationFrame(animate);
-  controls.update();
-  renderer.render(scene, camera);
+  // ---- BUCLE DE ANIMACIÓN ----
+  // Usar setAnimationLoop es obligatorio para WebXR
+  renderer.setAnimationLoop(() => {
+    controls.update();
+    renderer.render(scene, camera);
+  });
 }
 
 function limpiarEscena() {
