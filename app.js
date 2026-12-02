@@ -1,4 +1,7 @@
 // app.js
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/controls/OrbitControls.js';
+import { VRButton } from 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/webxr/VRButton.js';
 
 const geometrias = ["carga_puntual", "esfera_solida", "anillo", "cascara_esferica"];
 let guionActual = null;
@@ -26,7 +29,7 @@ function initThree() {
   // Botón para entrar a VR
   document.body.appendChild( VRButton.createButton( renderer ) );
 
-  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
 
   // Luces
@@ -75,7 +78,6 @@ function initThree() {
   });
 
   // ---- BUCLE DE ANIMACIÓN ----
-  // Usar setAnimationLoop es obligatorio para WebXR
   renderer.setAnimationLoop(() => {
     controls.update();
     renderer.render(scene, camera);
