@@ -33,7 +33,17 @@
     <main id="simulacion"></main>
   </div>
 
-  <!-- Cargamos app.js como módulo, sin importmap -->
+  <!-- EL IMPORTMAP ES OBLIGATORIO Y DEBE IR ANTES DEL SCRIPT MODULE -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <!-- El script de la app va DESPUÉS -->
   <script type="module" src="app.js"></script>
 </body>
 </html>
