@@ -5,7 +5,6 @@
   <title>Simulador de Electrostática</title>
   <link rel="stylesheet" href="estilo.css" />
   
-  <!-- MathJax se carga normal -->
   <script>
     window.MathJax = {
       tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
@@ -33,7 +32,17 @@
     
     <main id="simulacion"></main>
   </div>
-  
+
+  <!-- ESTO ES LO NUEVO Y CLAVE: El mapa de importaciones -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"
+    }
+  }
+  </script>
+
   <!-- Cargamos app.js como módulo -->
   <script type="module" src="app.js"></script>
 </body>
