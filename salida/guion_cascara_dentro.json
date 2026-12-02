@@ -1,0 +1,83 @@
+{
+  "geometria": "cascara_esferica",
+  "parametros": {
+    "Q": 1e-06,
+    "R": 1.0,
+    "r": 0.5
+  },
+  "metodo": "gauss",
+  "condicion": "dentro",
+  "pasos": [
+    {
+      "id": 1,
+      "nombre": "densidad",
+      "tablero": {
+        "titulo": "Densidad superficial",
+        "latex": "\\sigma = \\frac{Q}{4\\pi R^2}"
+      },
+      "texto_tutor": "La cáscara esférica de radio R = 1.0 m tiene carga Q = 1.00e-06 C distribuida uniformemente en su superficie.",
+      "accion_visual": {
+        "tipo": "mostrar_cascara",
+        "R": 1.0
+      }
+    },
+    {
+      "id": 2,
+      "nombre": "simetria",
+      "tablero": {
+        "titulo": "Simetría esférica",
+        "latex": "\\vec{E} = E(r)\\,\\hat{r}"
+      },
+      "texto_tutor": "La simetría esférica garantiza que el campo es radial y solo depende de r.",
+      "accion_visual": {
+        "tipo": "dibujar_flechas_radiales",
+        "R": 1.0
+      }
+    },
+    {
+      "id": 3,
+      "nombre": "gauss",
+      "tablero": {
+        "titulo": "Ley de Gauss",
+        "latex": "\\oint \\vec{E}\\cdot d\\vec{A} = \\frac{Q_{\\text{enc}}}{\\varepsilon_0}"
+      },
+      "texto_tutor": "Elegimos una superficie gaussiana esférica de radio r centrada en la cáscara.",
+      "accion_visual": {
+        "tipo": "dibujar_superficie_gaussiana",
+        "radio": 0.5,
+        "R": 1.0
+      }
+    },
+    {
+      "id": 4,
+      "nombre": "carga_encerrada",
+      "tablero": {
+        "titulo": "Carga encerrada",
+        "latex": "Q_{\\text{enc}} = 0"
+      },
+      "texto_tutor": "Dentro de la cáscara, la superficie gaussiana no encierra carga. Por el teorema de la cáscara, el campo es cero.",
+      "accion_visual": {
+        "tipo": "resaltar_carga_encerrada",
+        "condicion": "dentro",
+        "radio": 0.5,
+        "R": 1.0
+      }
+    },
+    {
+      "id": 5,
+      "nombre": "resultado",
+      "tablero": {
+        "titulo": "Campo dentro de la cáscara",
+        "latex": "0",
+        "valor": "E = 0.00 N/C"
+      },
+      "texto_tutor": "El campo dentro de la cáscara es 0. Con los valores actuales, E = 0.00 N/C.",
+      "accion_visual": {
+        "tipo": "mostrar_vector_E",
+        "magnitud": 0.0,
+        "direccion": "radial",
+        "radio": 0.5
+      }
+    }
+  ]
+}

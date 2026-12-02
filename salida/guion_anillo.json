@@ -1,0 +1,80 @@
+{
+  "geometria": "anillo",
+  "parametros": {
+    "Q": 1e-06,
+    "a": 0.5,
+    "x": 1.0
+  },
+  "metodo": "integracion_directa",
+  "pasos": [
+    {
+      "id": 1,
+      "nombre": "densidad",
+      "tablero": {
+        "titulo": "Densidad lineal",
+        "latex": "\\lambda = \\frac{Q}{2\\pi a}"
+      },
+      "texto_tutor": "El anillo de radio a = 0.5 m tiene carga Q = 1.00e-06 C distribuida uniformemente. La densidad lineal es lambda = Q sobre 2 pi a.",
+      "accion_visual": {
+        "tipo": "mostrar_anillo",
+        "a": 0.5
+      }
+    },
+    {
+      "id": 2,
+      "nombre": "elemento_dq",
+      "tablero": {
+        "titulo": "Elemento diferencial",
+        "latex": "dq = \\lambda \\, a \\, d\\theta"
+      },
+      "texto_tutor": "Dividimos el anillo en elementos de arco. Cada elemento tiene carga dq = lambda por el arco diferencial.",
+      "accion_visual": {
+        "tipo": "resaltar_elemento_arco",
+        "a": 0.5
+      }
+    },
+    {
+      "id": 3,
+      "nombre": "simetria",
+      "tablero": {
+        "titulo": "Simetría axial",
+        "latex": "E_y = E_z = 0"
+      },
+      "texto_tutor": "Para cada elemento del anillo hay otro opuesto y simétrico. Sus componentes perpendiculares al eje se cancelan. Solo sobrevive la componente a lo largo del eje.",
+      "accion_visual": {
+        "tipo": "animar_cancelacion_componentes",
+        "a": 0.5
+      }
+    },
+    {
+      "id": 4,
+      "nombre": "integral",
+      "tablero": {
+        "titulo": "Integral del campo",
+        "latex": "E = \\int dE_x = k\\frac{x}{(x^2+a^2)^{3/2}}\\int dq"
+      },
+      "texto_tutor": "Integramos las componentes a lo largo del eje. La integral de dq es la carga total Q.",
+      "accion_visual": {
+        "tipo": "mostrar_integral_animada",
+        "a": 0.5,
+        "x": 1.0
+      }
+    },
+    {
+      "id": 5,
+      "nombre": "resultado",
+      "tablero": {
+        "titulo": "Campo en el eje del anillo",
+        "latex": "\\frac{Q k x}{\\left(a^{2} + x^{2}\\right)^{\\frac{3}{2}}}",
+        "valor": "E = 6439.88 N/C"
+      },
+      "texto_tutor": "El campo en el eje es Q*k*x/(a**2 + x**2)**(3/2). Con los valores actuales, E = 6439.88 N/C.",
+      "accion_visual": {
+        "tipo": "mostrar_vector_E",
+        "magnitud": 6439.875775199394,
+        "direccion": "eje",
+        "x": 1.0
+      }
+    }
+  ]
+}

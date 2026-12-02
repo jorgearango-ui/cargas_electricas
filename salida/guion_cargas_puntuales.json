@@ -1,0 +1,228 @@
+{
+  "geometria": "carga_puntual",
+  "parametros": {
+    "cargas": [
+      [
+        2e-06,
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        -1e-06,
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      [
+        1e-06,
+        [
+          0,
+          1,
+          0
+        ]
+      ]
+    ],
+    "punto_P": [
+      1,
+      1,
+      0
+    ]
+  },
+  "pasos": [
+    {
+      "id": 1,
+      "nombre": "identificar",
+      "tablero": {
+        "titulo": "Sistema de cargas",
+        "tabla": [
+          {
+            "i": 1,
+            "q": 2e-06,
+            "pos": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "i": 2,
+            "q": -1e-06,
+            "pos": [
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "i": 3,
+            "q": 1e-06,
+            "pos": [
+              0,
+              1,
+              0
+            ]
+          }
+        ]
+      },
+      "texto_tutor": "Tenemos 3 cargas puntuales. Vamos a calcular el campo en el punto P mediante superposición.",
+      "accion_visual": {
+        "tipo": "mostrar_cargas_y_P",
+        "cargas": [
+          [
+            2e-06,
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            -1e-06,
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          [
+            1e-06,
+            [
+              0,
+              1,
+              0
+            ]
+          ]
+        ],
+        "punto_P": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "campo_1",
+      "nombre": "campo_individual",
+      "tablero": {
+        "titulo": "Campo de la carga 1",
+        "latex": "\\vec{E}_{1} = k\\frac{q_{1}}{|\\vec{r}_{1P}|^3}\\vec{r}_{1P}",
+        "valor": "E_1 = [6363.961030678926, 6363.961030678926, 0.0] N/C"
+      },
+      "texto_tutor": "La carga 1 (q = 2.00e-06 C) produce un campo en P de magnitud 9000.00 N/C.",
+      "accion_visual": {
+        "tipo": "dibujar_E_i",
+        "carga": 1,
+        "E_i": [
+          6363.961030678926,
+          6363.961030678926,
+          0.0
+        ],
+        "r_i": [
+          0,
+          0,
+          0
+        ],
+        "punto_P": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "campo_2",
+      "nombre": "campo_individual",
+      "tablero": {
+        "titulo": "Campo de la carga 2",
+        "latex": "\\vec{E}_{2} = k\\frac{q_{2}}{|\\vec{r}_{2P}|^3}\\vec{r}_{2P}",
+        "valor": "E_2 = [-0.0, -9000.0, -0.0] N/C"
+      },
+      "texto_tutor": "La carga 2 (q = -1.00e-06 C) produce un campo en P de magnitud 9000.00 N/C.",
+      "accion_visual": {
+        "tipo": "dibujar_E_i",
+        "carga": 2,
+        "E_i": [
+          -0.0,
+          -9000.0,
+          -0.0
+        ],
+        "r_i": [
+          1,
+          0,
+          0
+        ],
+        "punto_P": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "campo_3",
+      "nombre": "campo_individual",
+      "tablero": {
+        "titulo": "Campo de la carga 3",
+        "latex": "\\vec{E}_{3} = k\\frac{q_{3}}{|\\vec{r}_{3P}|^3}\\vec{r}_{3P}",
+        "valor": "E_3 = [9000.0, 0.0, 0.0] N/C"
+      },
+      "texto_tutor": "La carga 3 (q = 1.00e-06 C) produce un campo en P de magnitud 9000.00 N/C.",
+      "accion_visual": {
+        "tipo": "dibujar_E_i",
+        "carga": 3,
+        "E_i": [
+          9000.0,
+          0.0,
+          0.0
+        ],
+        "r_i": [
+          0,
+          1,
+          0
+        ],
+        "punto_P": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "superposicion",
+      "nombre": "superposicion",
+      "tablero": {
+        "titulo": "Superposición",
+        "latex": "\\vec{E}_{\\text{total}} = \\sum_i \\vec{E}_i",
+        "valor": "E_total = [15363.961030678925, -2636.0389693210736, 0.0] N/C"
+      },
+      "texto_tutor": "Sumamos vectorialmente todos los campos. El resultado es E = [15363.961030678925, -2636.0389693210736, 0.0] N/C, con magnitud 15588.46 N/C.",
+      "accion_visual": {
+        "tipo": "suma_vectorial",
+        "resultante": [
+          15363.961030678925,
+          -2636.0389693210736,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "potencial",
+      "nombre": "potencial",
+      "tablero": {
+        "titulo": "Potencial en P",
+        "latex": "V = \\sum_i k\\frac{q_i}{|\\vec{r}_{iP}|}",
+        "valor": "V = 12727.92 V"
+      },
+      "texto_tutor": "El potencial total en P es la suma escalar de los potenciales individuales: V = 12727.92 V.",
+      "accion_visual": {
+        "tipo": "mostrar_potencial",
+        "valor": 12727.922061357855
+      }
+    }
+  ]
+}

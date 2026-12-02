@@ -1,0 +1,96 @@
+{
+  "geometria": "esfera_solida",
+  "parametros": {
+    "Q": 2e-06,
+    "R": 1.0,
+    "r": 0.5
+  },
+  "metodo": "gauss",
+  "condicion": "dentro",
+  "pasos": [
+    {
+      "id": 1,
+      "nombre": "densidad",
+      "tablero": {
+        "titulo": "Densidad volumétrica",
+        "latex": "\\rho = \\frac{Q}{\\frac{4}{3}\\pi R^3}"
+      },
+      "texto_tutor": "La carga Q = 2.00e-06 C está distribuida uniformemente en el volumen de la esfera. La densidad volumétrica es rho = Q sobre cuatro tercios pi R al cubo.",
+      "accion_visual": {
+        "tipo": "mostrar_esfera_con_puntos",
+        "R": 1.0
+      }
+    },
+    {
+      "id": 2,
+      "nombre": "elemento_dq",
+      "tablero": {
+        "titulo": "Elemento diferencial de carga",
+        "latex": "dq = \\rho \\, r^2 \\sin\\theta \\, dr \\, d\\theta \\, d\\phi"
+      },
+      "texto_tutor": "Dividimos la esfera en cáscaras infinitesimales. Cada cáscara de radio r y espesor dr tiene un volumen diferencial que, multiplicado por la densidad, nos da la carga dq.",
+      "accion_visual": {
+        "tipo": "resaltar_cascara_esferica",
+        "radio": 0.5
+      }
+    },
+    {
+      "id": 3,
+      "nombre": "simetria",
+      "tablero": {
+        "titulo": "Simetría esférica",
+        "latex": "\\vec{E} = E(r)\\,\\hat{r}"
+      },
+      "texto_tutor": "Por la simetría esférica, el campo solo puede apuntar en dirección radial y depender solo de la distancia al centro. Las componentes angulares se cancelan.",
+      "accion_visual": {
+        "tipo": "dibujar_flechas_radiales",
+        "R": 1.0
+      }
+    },
+    {
+      "id": 4,
+      "nombre": "metodo",
+      "tablero": {
+        "titulo": "Método: gauss",
+        "latex": "\\oint \\vec{E}\\cdot d\\vec{A} = \\frac{Q_{\\text{enc}}}{\\varepsilon_0}"
+      },
+      "texto_tutor": "Elegimos el método de gauss. La simetría esférica nos permite elegir una superficie gaussiana esférica de radio r.",
+      "accion_visual": {
+        "tipo": "dibujar_superficie_gaussiana",
+        "radio": 0.5,
+        "R": 1.0
+      }
+    },
+    {
+      "id": 5,
+      "nombre": "carga_encerrada",
+      "tablero": {
+        "titulo": "Carga encerrada",
+        "latex": "Q_{\\text{enc}} = Q\\frac{r^3}{R^3}"
+      },
+      "texto_tutor": "Como estás dentro de la esfera, la superficie gaussiana encierra solo una fracción de la carga, proporcional al volumen encerrado.",
+      "accion_visual": {
+        "tipo": "resaltar_carga_encerrada",
+        "condicion": "dentro",
+        "radio": 0.5,
+        "R": 1.0
+      }
+    },
+    {
+      "id": 6,
+      "nombre": "resultado",
+      "tablero": {
+        "titulo": "Campo dentro de la esfera",
+        "latex": "\\frac{Q k r}{R^{3}}",
+        "valor": "E = 9000.00 N/C"
+      },
+      "texto_tutor": "Resolviendo, el campo dentro de la esfera es Q*k*r/R**3. Con los valores actuales, E = 9000.00 N/C.",
+      "accion_visual": {
+        "tipo": "mostrar_vector_E",
+        "magnitud": 9000.0,
+        "direccion": "radial",
+        "radio": 0.5
+      }
+    }
+  ]
+}
