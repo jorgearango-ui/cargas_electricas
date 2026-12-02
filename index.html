@@ -5,6 +5,17 @@
   <title>Simulador de Electrostática</title>
   <link rel="stylesheet" href="estilo.css" />
   
+  <!-- 1. EL IMPORTMAP VA PRIMERO, ANTES QUE CUALQUIER OTRA COSA -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <!-- 2. MathJax después -->
   <script>
     window.MathJax = {
       tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
@@ -33,17 +44,7 @@
     <main id="simulacion"></main>
   </div>
 
-  <!-- EL IMPORTMAP ES OBLIGATORIO Y DEBE IR ANTES DEL SCRIPT MODULE -->
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"
-    }
-  }
-  </script>
-
-  <!-- El script de la app va DESPUÉS -->
+  <!-- 3. El script de la app va al final -->
   <script type="module" src="app.js"></script>
 </body>
 </html>

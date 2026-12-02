@@ -122,17 +122,3 @@ body {
 #simulacion canvas {
   display: block;
 }
-
-/* Estilos para el HUD de los ejes */
-#hud-ejes {
-  position: absolute;
-  bottom: 20px;
-  right: 20px;
-  width: 120px;
-  height: 120px;
-  pointer-events: none; /* Para que no bloquee el mouse al rotar la cámara */
-  z-index: 100;         /* Para que siempre esté por encima de la simulación 3D */
-  background: rgba(19, 26, 46, 0.7); /* Fondo semitransparente para que resalte */
-  border-radius: 50%;
-  border: 1px solid #2a3660;
-}
