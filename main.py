@@ -6,8 +6,8 @@ from motor.generador import (
     generar_guion_anillo,
     generar_guion_cascara,
     generar_guion_cargas_puntuales,
-    generar_guion_cilindro,          # <-- NUEVO
-    generar_guion_linea_infinita     # <-- NUEVO
+    generar_guion_cilindro,
+    generar_guion_linea_infinita
 )
 
 os.makedirs("salida", exist_ok=True)
@@ -22,7 +22,6 @@ guiones = {
         cargas=[(2e-6, [0, 0, 0]), (-1e-6, [1, 0, 0]), (1e-6, [0, 1, 0])],
         punto_P=[1, 1, 0]
     ),
-    # --- NUEVOS GUIONES ---
     "cilindro": generar_guion_cilindro(Q_val=2e-6, R_val=0.5, r_val=0.8, L_val=1.0),
     "linea_infinita": generar_guion_linea_infinita(Q_val=1e-6, r_val=0.5, L_val=1.0)
 }
