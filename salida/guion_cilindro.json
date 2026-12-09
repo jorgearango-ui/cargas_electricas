@@ -1,0 +1,85 @@
+{
+  "geometria": "cilindro",
+  "parametros": {
+    "Q": 2e-06,
+    "R": 0.5,
+    "r": 0.8,
+    "L": 1.0
+  },
+  "metodo": "gauss",
+  "condicion": "fuera",
+  "pasos": [
+    {
+      "id": 1,
+      "nombre": "densidad",
+      "tablero": {
+        "titulo": "Densidad volumétrica",
+        "latex": "\\rho = \\frac{Q}{\\pi R^2 L}"
+      },
+      "texto_tutor": "El cilindro tiene R = 0.5 m y L = 1.0 m.",
+      "accion_visual": {
+        "tipo": "mostrar_cilindro",
+        "R": 0.5,
+        "L": 1.0
+      }
+    },
+    {
+      "id": 2,
+      "nombre": "simetria",
+      "tablero": {
+        "titulo": "Simetría cilíndrica",
+        "latex": "\\vec{E} = E(r)\\,\\hat{r}"
+      },
+      "texto_tutor": "El campo apunta radialmente.",
+      "accion_visual": {
+        "tipo": "dibujar_flechas_radiales_cilindro",
+        "R": 0.5
+      }
+    },
+    {
+      "id": 3,
+      "nombre": "gauss",
+      "tablero": {
+        "titulo": "Ley de Gauss",
+        "latex": "\\oint \\vec{E}\\cdot d\\vec{A} = \\frac{Q_{\\text{enc}}}{\\varepsilon_0}"
+      },
+      "texto_tutor": "Superficie gaussiana cilíndrica.",
+      "accion_visual": {
+        "tipo": "dibujar_superficie_gaussiana_cilindro",
+        "radio": 0.8,
+        "R": 0.5,
+        "L": 1.0
+      }
+    },
+    {
+      "id": 4,
+      "nombre": "carga_encerrada",
+      "tablero": {
+        "titulo": "Carga encerrada",
+        "latex": "Q_{\\text{enc}} = \\rho \\pi R^2 L = Q"
+      },
+      "texto_tutor": "Encierra toda la carga.",
+      "accion_visual": {
+        "tipo": "resaltar_carga_encerrada_cilindro",
+        "condicion": "fuera",
+        "radio": 0.8,
+        "R": 0.5
+      }
+    },
+    {
+      "id": 5,
+      "nombre": "resultado",
+      "tablero": {
+        "titulo": "Campo fuera del cilindro",
+        "latex": "\\frac{\\lambda}{2 \\pi \\epsilon_{0} r}",
+        "valor": "E = 44938.71 N/C"
+      },
+      "texto_tutor": "El campo es lambda/(2*pi*epsilon_0*r).",
+      "accion_visual": {
+        "tipo": "mostrar_vector_E_cilindro",
+        "magnitud": 44938.712241291054,
+        "radio": 0.8
+      }
+    }
+  ]
+}

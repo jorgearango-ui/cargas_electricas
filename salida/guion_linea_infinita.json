@@ -1,0 +1,51 @@
+{
+  "geometria": "linea_infinita",
+  "parametros": {
+    "Q": 1e-06,
+    "r": 0.5,
+    "L": 1.0
+  },
+  "metodo": "gauss",
+  "pasos": [
+    {
+      "id": 1,
+      "nombre": "densidad",
+      "tablero": {
+        "titulo": "Densidad lineal",
+        "latex": "\\lambda = \\frac{Q}{L}"
+      },
+      "texto_tutor": "Línea infinita con densidad lineal.",
+      "accion_visual": {
+        "tipo": "mostrar_linea",
+        "L": 1.0
+      }
+    },
+    {
+      "id": 2,
+      "nombre": "simetria",
+      "tablero": {
+        "titulo": "Simetría cilíndrica",
+        "latex": "\\vec{E} = E(r)\\,\\hat{r}"
+      },
+      "texto_tutor": "El campo apunta radialmente.",
+      "accion_visual": {
+        "tipo": "dibujar_flechas_radiales_linea"
+      }
+    },
+    {
+      "id": 3,
+      "nombre": "resultado",
+      "tablero": {
+        "titulo": "Campo de la línea infinita",
+        "latex": "\\frac{\\lambda}{2 \\pi \\epsilon_{0} r}",
+        "valor": "E = 35950.97 N/C"
+      },
+      "texto_tutor": "El campo es lambda/(2*pi*epsilon_0*r). Cae como 1/r.",
+      "accion_visual": {
+        "tipo": "mostrar_vector_E_linea",
+        "magnitud": 35950.96979303284,
+        "radio": 0.5
+      }
+    }
+  ]
+}
