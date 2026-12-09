@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 
-const geometrias = ["carga_puntual", "esfera_solida", "anillo", "cascara_esferica"];
+// Agregamos las nuevas geometrías aquí
+const geometrias = ["carga_puntual", "esfera_solida", "anillo", "cascara_esferica", "cilindro", "linea_infinita"];
 let guionActual = null;
 let pasoIndice = 0;
 
@@ -20,44 +21,31 @@ function initThree() {
 
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(contenedor.clientWidth, contenedor.clientHeight);
-  
-  // ---- ACTIVAR WEBXR ----
   renderer.xr.enabled = true;
-  
   contenedor.appendChild(renderer.domElement);
 
-  // Botón para entrar a VR
   document.body.appendChild( VRButton.createButton( renderer ) );
 
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
 
-  // Luces
   scene.add(new THREE.AmbientLight(0xffffff, 0.6));
   const dir = new THREE.DirectionalLight(0xffffff, 0.8);
   dir.position.set(5, 10, 7);
   scene.add(dir);
 
-  // Rejilla
   const grid = new THREE.GridHelper(10, 20, 0x2a3660, 0x1a2340);
   scene.add(grid);
 
-  // Ejes
   const ejes = new THREE.AxesHelper(3);
   scene.add(ejes);
 
-  // Letras de los ejes (Sprites)
   function crearLetra(texto, color, x, y, z) {
     const canvas = document.createElement('canvas');
-    canvas.width = 128;
-    canvas.height = 128;
+    canvas.width = 128; canvas.height = 128;
     const ctx = canvas.getContext('2d');
-    ctx.font = 'bold 80px Arial';
-    ctx.fillStyle = color;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 80px Arial'; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(texto, 64, 64);
-
     const textura = new THREE.CanvasTexture(canvas);
     const material = new THREE.SpriteMaterial({ map: textura, depthTest: false });
     const sprite = new THREE.Sprite(material);
@@ -65,7 +53,6 @@ function initThree() {
     sprite.scale.set(0.8, 0.8, 1);
     scene.add(sprite);
   }
-
   crearLetra('X', '#ff4444', 3.5, 0, 0);
   crearLetra('Y', '#44ff44', 0, 3.5, 0);
   crearLetra('Z', '#4444ff', 0, 0, 3.5);
@@ -77,7 +64,6 @@ function initThree() {
     renderer.setSize(c.clientWidth, c.clientHeight);
   });
 
-  // ---- BUCLE DE ANIMACIÓN ----
   renderer.setAnimationLoop(() => {
     controls.update();
     renderer.render(scene, camera);
@@ -144,6 +130,28 @@ function dibujarPaso(paso) {
     case "mostrar_cascara":
       dibujarEsfera(av.R || 1, null, true);
       break;
+      
+    // --- NUEVOS CASOS PARA CILINDRO Y LÍNEA ---
+    case "mostrar_cilindro":
+      dibujarCilindro(av.R || 1, av.L || 1);
+      break;
+    case "dibujar_flechas_radiales_cilindro":
+    case "dibujar_superficie_gaussiana_cilindro":
+    case "resaltar_carga_encerrada_cilindro":
+    case "mostrar_vector_E_cilindro":
+      dibujarCilindro(av.R || 1, av.L || 1);
+      if (av.magnitud) {
+        dibujarFlecha(new THREE.Vector3(av.radio || 1, 0, 0), new THREE.Vector3(1, 0, 0), av.magnitud / 1000, 0x00ff88);
+      }
+      break;
+    case "mostrar_linea":
+    case "dibujar_flechas_radiales_linea":
+    case "mostrar_vector_E_linea":
+      dibujarLineaInfinita(av.L || 4);
+      if (av.magnitud) {
+        dibujarFlecha(new THREE.Vector3(av.radio || 1, 0, 0), new THREE.Vector3(1, 0, 0), av.magnitud / 1000, 0x00ff88);
+      }
+      break;
   }
 }
 
@@ -192,6 +200,23 @@ function dibujarAnillo(a) {
   agregarALaEscena(anillo);
 }
 
+// Nuevas funciones de dibujo
+function dibujarCilindro(R, L) {
+  const geo = new THREE.CylinderGeometry(R, R, L, 32);
+  const mat = new THREE.MeshStandardMaterial({ color: 0x4a7bff, transparent: true, opacity: 0.3 });
+  const cilindro = new THREE.Mesh(geo, mat);
+  cilindro.rotation.x = Math.PI / 2;
+  agregarALaEscena(cilindro);
+}
+
+function dibujarLineaInfinita(L) {
+  const points = [new THREE.Vector3(0, 0, -L), new THREE.Vector3(0, 0, L)];
+  const geometry = new THREE.BufferGeometry().setFromPoints(points);
+  const material = new THREE.LineBasicMaterial({ color: 0x4a7bff, linewidth: 4 });
+  const line = new THREE.Line(geometry, material);
+  agregarALaEscena(line);
+}
+
 function renderizarPaso() {
   if (!guionActual) return;
   const pasos = guionActual.pasos;
@@ -211,7 +236,11 @@ function renderizarPaso() {
   }
   document.getElementById("paso-contenido").innerHTML = html;
 
-  if (window.MathJax) MathJax.typesetPromise([document.getElementById("paso-contenido")]);
+  // Condición para evitar el error de MathJax
+  if (window.MathJax && window.MathJax.typesetPromise) {
+    MathJax.typesetPromise([document.getElementById("paso-contenido")]);
+  }
+  
   document.getElementById("paso-tutor").textContent = paso.texto_tutor || "";
   document.getElementById("indicador-paso").textContent = `${pasoIndice + 1} / ${pasos.length}`;
   document.getElementById("btn-anterior").disabled = pasoIndice === 0;
@@ -225,7 +254,9 @@ async function cargarGuion(nombre) {
     "esfera_solida": "salida/guion_esfera_dentro.json",
     "anillo": "salida/guion_anillo.json",
     "cascara_esferica": "salida/guion_cascara_fuera.json",
-    "carga_puntual": "salida/guion_cargas_puntuales.json"
+    "carga_puntual": "salida/guion_cargas_puntuales.json",
+    "cilindro": "salida/guion_cilindro.json",
+    "linea_infinita": "salida/guion_linea_infinita.json"
   };
   try {
     const resp = await fetch(rutas[nombre]);
@@ -244,8 +275,13 @@ function initUI() {
     "esfera_solida": "Esfera sólida",
     "anillo": "Anillo",
     "cascara_esferica": "Cáscara esférica",
-    "carga_puntual": "Cargas puntuales"
+    "carga_puntual": "Cargas puntuales",
+    "cilindro": "Cilindro",
+    "linea_infinita": "Línea infinita"
   };
+  
+  contenedor.innerHTML = ""; // Limpiar antes de agregar
+
   geometrias.forEach(nombre => {
     const btn = document.createElement("button");
     btn.textContent = etiquetas[nombre];
