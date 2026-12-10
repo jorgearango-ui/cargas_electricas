@@ -8,9 +8,8 @@ const geometrias = ["esfera_solida", "cascara_esferica", "cilindro", "linea_infi
 let geometriaActual = "esfera_solida";
 let pasoIndice = 0;
 
-// Parámetros interactivos
 const params = {
-  Q_base: 2.0, // En microculombios (μC)
+  Q_base: 2.0,
   signo_Q: 1,
   r: 0.5,
   R: 1.0,
@@ -18,6 +17,14 @@ const params = {
   a: 0.5,
   x: 1.0
 };
+
+// Estado de las cargas puntuales
+let cargasPuntuales = [
+  { q: 2, signo: 1, x: 0, y: 0, z: 0 },
+  { q: 1, signo: -1, x: 1, y: 0, z: 0 },
+  { q: 1, signo: 1, x: 0, y: 1, z: 0 }
+];
+let puntoP = { x: 1, y: 1, z: 0 };
 
 let scene, camera, renderer, controls;
 let objetosSim = [];
@@ -88,12 +95,63 @@ function agregarALaEscena(obj) {
   objetosSim.push(obj);
 }
 
-// --- GENERADOR DE PASOS DINÁMICO ---
+// --- ACTUALIZAR PANEL DE CARGAS DINÁMICAMENTE ---
+function renderizarPanelCargas() {
+  const contenedor = document.getElementById("contenedor-cargas");
+  contenedor.innerHTML = "";
+  
+  cargasPuntuales.forEach((carga, index) => {
+    const div = document.createElement("div");
+    div.style.marginBottom = "8px";
+    div.style.borderBottom = "1px dashed #2a3660";
+    div.style.paddingBottom = "4px";
+    
+    div.innerHTML = `
+      <strong style="color: ${carga.signo > 0 ? '#ff4466' : '#4488ff'}; font-size: 0.8rem;">Carga ${index + 1}</strong><br>
+      <label style="font-size: 0.75rem; color: #a0b4e0;">X: <input type="number" id="carga-${index}-x" value="${carga.x}" step="0.5" style="width: 40px;"></label>
+      <label style="font-size: 0.75rem; color: #a0b4e0;">Y: <input type="number" id="carga-${index}-y" value="${carga.y}" step="0.5" style="width: 40px;"></label>
+      <label style="font-size: 0.75rem; color: #a0b4e0;">Z: <input type="number" id="carga-${index}-z" value="${carga.z}" step="0.5" style="width: 40px;"></label><br>
+      <label style="font-size: 0.75rem; color: #a0b4e0;">q: <input type="number" id="carga-${index}-q" value="${carga.q}" step="0.5" style="width: 40px;"> μC</label>
+      <label style="font-size: 0.75rem; color: #a0b4e0;">Signo: 
+        <select id="carga-${index}-signo" style="background: #0b1020; color: white; border: 1px solid #2a3660; font-size: 0.75rem;">
+          <option value="1" ${carga.signo === 1 ? 'selected' : ''}>+</option>
+          <option value="-1" ${carga.signo === -1 ? 'selected' : ''}>-</option>
+        </select>
+      </label>
+    `;
+    contenedor.appendChild(div);
+  });
+
+  // Conectar eventos
+  cargasPuntuales.forEach((_, index) => {
+    ["x", "y", "z", "q", "signo"].forEach(prop => {
+      const el = document.getElementById(`carga-${index}-${prop}`);
+      if (el) {
+        el.oninput = () => actualizarCarga(index, prop, el.value);
+        el.onchange = () => actualizarCarga(index, prop, el.value);
+      }
+    });
+  });
+}
+
+function actualizarCarga(index, prop, valor) {
+  if (prop === "signo" || prop === "q") {
+    cargasPuntuales[index][prop] = parseFloat(valor);
+  } else {
+    cargasPuntuales[index][prop] = parseFloat(valor);
+  }
+  pasosActuales = generarPasos();
+  pasoIndice = 0;
+  renderizarPaso();
+  renderizarPanelCargas(); // Re-renderizar para actualizar el color del título
+}
+
+// --- GENERADOR DE PASOS ---
 function generarPasos() {
   pasoIndice = 0;
   let pasos = [];
   let res;
-  let Q_actual = params.Q_base * params.signo_Q * 1e-6; // Convertir a Coulombs
+  let Q_actual = params.Q_base * params.signo_Q * 1e-6;
 
   switch (geometriaActual) {
     case "esfera_solida":
@@ -132,18 +190,14 @@ function generarPasos() {
       ];
       break;
     case "carga_puntual":
-      const q1 = parseFloat(document.getElementById("c1-q").value) * parseFloat(document.getElementById("c1-signo").value) * 1e-6;
-      const p1 = [
-        parseFloat(document.getElementById("c1-x").value),
-        parseFloat(document.getElementById("c1-y").value),
-        parseFloat(document.getElementById("c1-z").value)
-      ];
-      const cargas = [
-        { q: q1, pos: p1 },
-        { q: -1e-6, pos: [1, 0, 0] }, // Fija por ahora
-        { q: 1e-6, pos: [0, 1, 0] }   // Fija por ahora
-      ];
-      res = Fisica.calcularCargasPuntuales(cargas, [1, 1, 0]);
+      // Tomar los datos actuales de los inputs
+      const cargasFisicas = cargasPuntuales.map(c => ({
+        q: c.q * c.signo * 1e-6,
+        pos: [c.x, c.y, c.z]
+      }));
+      const puntoPFisico = [puntoP.x, puntoP.y, puntoP.z];
+      
+      res = Fisica.calcularCargasPuntuales(cargasFisicas, puntoPFisico);
       pasos = [
         { titulo: "Sistema de cargas", latex: "\\vec{E}_{total} = \\sum \\vec{E}_i", texto: "Superposición de cargas puntuales.", accion: "cargas", res }
       ];
@@ -198,10 +252,14 @@ function dibujarPasoVisual(paso) {
       if (paso.res.E > 0.001) dibujarFlecha(new THREE.Vector3(params.x, 0, 0), new THREE.Vector3(Math.sign(Q_actual),0,0), Math.abs(paso.res.E) / 1000, Q_actual >= 0 ? 0x00ff88 : 0x4488ff);
       break;
     case "cargas":
+      // Dibujar todas las cargas
       paso.res.pasos.forEach(c => dibujarCarga(c.q, c.r_i));
+      // Dibujar Punto P
+      dibujarPuntoP(puntoP.x, puntoP.y, puntoP.z);
+      // Dibujar vector resultante
       let E_vec = new THREE.Vector3(paso.res.E_total.x, paso.res.E_total.y, paso.res.E_total.z);
       if (E_vec.length() > 0.001) {
-        dibujarFlecha(new THREE.Vector3(0,0,0), E_vec.clone().normalize(), paso.res.magnitud / 1000, 0x00ff88);
+        dibujarFlecha(new THREE.Vector3(puntoP.x, puntoP.y, puntoP.z), E_vec.clone().normalize(), paso.res.magnitud / 1000, 0x00ff88);
       }
       break;
   }
@@ -245,6 +303,14 @@ function dibujarCarga(q, pos) {
   agregarALaEscena(esfera);
 }
 
+function dibujarPuntoP(x, y, z) {
+  const geo = new THREE.SphereGeometry(0.08, 16, 16);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffee00, emissive: 0xffee00, emissiveIntensity: 1 });
+  const p = new THREE.Mesh(geo, mat);
+  p.position.set(x, y, z);
+  agregarALaEscena(p);
+}
+
 function dibujarFlecha(origen, dir, longitud, color) {
   const l = Math.max(0.5, Math.min(longitud, 4));
   agregarALaEscena(new THREE.ArrowHelper(dir, origen, l, color, 0.2, 0.1));
@@ -271,10 +337,10 @@ function initUI() {
       btn.classList.add("activo");
       geometriaActual = nombre;
       
-      // Mostrar/ocultar paneles
       if (nombre === "carga_puntual") {
         document.getElementById("panel-continuas").style.display = "none";
         document.getElementById("panel-puntuales").style.display = "block";
+        renderizarPanelCargas();
       } else {
         document.getElementById("panel-continuas").style.display = "block";
         document.getElementById("panel-puntuales").style.display = "none";
@@ -286,42 +352,41 @@ function initUI() {
     contenedor.appendChild(btn);
   });
 
-  // Conectar Sliders
+  // Sliders continuos
   const actualizarTodo = () => {
     pasosActuales = generarPasos();
-    pasoIndice = 0; // Reiniciar al paso 1
+    pasoIndice = 0;
     renderizarPaso();
   };
 
-  document.getElementById("slider-Q").oninput = (e) => { 
-    document.getElementById("val-Q").textContent = e.target.value; 
-    params.Q_base = parseFloat(e.target.value); 
-    actualizarTodo(); 
-  };
-  document.getElementById("select-signo-Q").onchange = (e) => { 
-    params.signo_Q = parseInt(e.target.value); 
-    actualizarTodo(); 
-  };
-  document.getElementById("slider-r").oninput = (e) => { 
-    document.getElementById("val-r").textContent = e.target.value; 
-    params.r = parseFloat(e.target.value); 
-    actualizarTodo(); 
-  };
-  document.getElementById("slider-R").oninput = (e) => { 
-    document.getElementById("val-R").textContent = e.target.value; 
-    params.R = parseFloat(e.target.value); 
-    actualizarTodo(); 
-  };
-  document.getElementById("slider-L").oninput = (e) => { 
-    document.getElementById("val-L").textContent = e.target.value; 
-    params.L = parseFloat(e.target.value); 
-    actualizarTodo(); 
+  document.getElementById("slider-Q").oninput = (e) => { document.getElementById("val-Q").textContent = e.target.value; params.Q_base = parseFloat(e.target.value); actualizarTodo(); };
+  document.getElementById("select-signo-Q").onchange = (e) => { params.signo_Q = parseInt(e.target.value); actualizarTodo(); };
+  document.getElementById("slider-r").oninput = (e) => { document.getElementById("val-r").textContent = e.target.value; params.r = parseFloat(e.target.value); actualizarTodo(); };
+  document.getElementById("slider-R").oninput = (e) => { document.getElementById("val-R").textContent = e.target.value; params.R = parseFloat(e.target.value); actualizarTodo(); };
+  document.getElementById("slider-L").oninput = (e) => { document.getElementById("val-L").textContent = e.target.value; params.L = parseFloat(e.target.value); actualizarTodo(); };
+
+  // Selector de número de cargas
+  document.getElementById("select-n-cargas").onchange = (e) => {
+    const n = parseInt(e.target.value);
+    // Ajustar array
+    if (n > cargasPuntuales.length) {
+      for (let i = cargasPuntuales.length; i < n; i++) {
+        cargasPuntuales.push({ q: 1, signo: 1, x: i, y: 0, z: 0 });
+      }
+    } else {
+      cargasPuntuales = cargasPuntuales.slice(0, n);
+    }
+    renderizarPanelCargas();
+    actualizarTodo();
   };
 
-  // Conectar inputs de Cargas Puntuales
-  ["c1-x", "c1-y", "c1-z", "c1-q", "c1-signo"].forEach(id => {
-    document.getElementById(id).oninput = actualizarTodo;
-    document.getElementById(id).onchange = actualizarTodo;
+  // Punto P inputs
+  ["p-x", "p-y", "p-z"].forEach(id => {
+    document.getElementById(id).oninput = (e) => {
+      const prop = id.split("-")[1];
+      puntoP[prop] = parseFloat(e.target.value) || 0;
+      actualizarTodo();
+    };
   });
 
   document.getElementById("btn-anterior").onclick = () => { if (pasoIndice > 0) { pasoIndice--; renderizarPaso(); } };
