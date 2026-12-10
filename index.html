@@ -5,7 +5,6 @@
   <title>Simulador de Electrostática</title>
   <link rel="stylesheet" href="estilo.css" />
   
-  <!-- MathJax para renderizar las fórmulas LaTeX -->
   <script>
     window.MathJax = {
       tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
@@ -19,26 +18,54 @@
     <aside id="tablero">
       <h1>Tablero</h1>
       
-      <!-- Selector de geometrías -->
       <div id="selector-geometrias"></div>
       
-      <!-- Panel de controles interactivos (sliders) -->
-      <div id="controles-interactivos" style="display: none; background: #1a2340; padding: 12px; border-radius: 8px; margin-top: 8px;">
-        <label style="font-size: 0.85rem; color: #a0b4e0;">Radio (r): <span id="val-r">0.5</span></label>
-        <input type="range" id="slider-r" min="0.1" max="2.0" step="0.1" value="0.5" style="width: 100%; margin-bottom: 8px;">
+      <!-- CONTROLES PARA GEOMETRÍAS CONTINUAS -->
+      <div id="panel-continuas" style="background: #1a2340; padding: 12px; border-radius: 8px; margin-top: 8px; display: block;">
+        <h3 style="font-size: 0.9rem; color: #7cc4ff; margin-bottom: 8px;">Parámetros</h3>
         
-        <label style="font-size: 0.85rem; color: #a0b4e0;">Carga (Q): <span id="val-Q">2.0</span> μC</label>
+        <label style="font-size: 0.8rem; color: #a0b4e0;">Carga (Q) [μC]: <span id="val-Q">2.0</span></label>
         <input type="range" id="slider-Q" min="-5" max="5" step="0.5" value="2" style="width: 100%; margin-bottom: 8px;">
+        
+        <label style="font-size: 0.8rem; color: #a0b4e0;">Signo: 
+          <select id="select-signo-Q" style="background: #0b1020; color: white; border: 1px solid #2a3660;">
+            <option value="1">Positiva (+)</option>
+            <option value="-1">Negativa (-)</option>
+          </select>
+        </label><br><br>
+
+        <label style="font-size: 0.8rem; color: #a0b4e0;">Radio/Distancia (r) [m]: <span id="val-r">0.5</span></label>
+        <input type="range" id="slider-r" min="0.1" max="2.0" step="0.1" value="0.5" style="width: 100%; margin-bottom: 8px;">
+
+        <label style="font-size: 0.8rem; color: #a0b4e0;">Radio del objeto (R) [m]: <span id="val-R">1.0</span></label>
+        <input type="range" id="slider-R" min="0.5" max="2.0" step="0.1" value="1.0" style="width: 100%; margin-bottom: 8px;">
+
+        <label style="font-size: 0.8rem; color: #a0b4e0;">Longitud (L) [m]: <span id="val-L">1.0</span></label>
+        <input type="range" id="slider-L" min="0.5" max="4.0" step="0.5" value="1.0" style="width: 100%;">
       </div>
 
-      <!-- Paso actual del tablero -->
-      <div id="paso-actual">
+      <!-- CONTROLES PARA CARGAS PUNTUALES -->
+      <div id="panel-puntuales" style="background: #1a2340; padding: 12px; border-radius: 8px; margin-top: 8px; display: none;">
+        <h3 style="font-size: 0.9rem; color: #7cc4ff; margin-bottom: 8px;">Carga 1 (Roja)</h3>
+        <label style="font-size: 0.8rem; color: #a0b4e0;">X: <input type="number" id="c1-x" value="0" step="0.5" style="width: 50px;"></label>
+        <label style="font-size: 0.8rem; color: #a0b4e0;">Y: <input type="number" id="c1-y" value="0" step="0.5" style="width: 50px;"></label>
+        <label style="font-size: 0.8rem; color: #a0b4e0;">Z: <input type="number" id="c1-z" value="0" step="0.5" style="width: 50px;"></label>
+        <br>
+        <label style="font-size: 0.8rem; color: #a0b4e0;">Q: <input type="number" id="c1-q" value="2" step="0.5" style="width: 50px;"> μC</label>
+        <label style="font-size: 0.8rem; color: #a0b4e0;">Signo: 
+          <select id="c1-signo" style="background: #0b1020; color: white; border: 1px solid #2a3660;">
+            <option value="1">+</option>
+            <option value="-1">-</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="paso-actual" style="margin-top: 16px;">
         <h2 id="paso-titulo"></h2>
         <div id="paso-contenido"></div>
         <p id="paso-tutor"></p>
       </div>
       
-      <!-- Botones de navegación -->
       <div id="controles">
         <button id="btn-anterior">◀ Anterior</button>
         <span id="indicador-paso"></span>
@@ -46,11 +73,9 @@
       </div>
     </aside>
     
-    <!-- Contenedor de la simulación 3D -->
     <main id="simulacion"></main>
   </div>
 
-  <!-- Importmap para Three.js (necesario para los módulos) -->
   <script type="importmap">
   {
     "imports": {
@@ -60,7 +85,6 @@
   }
   </script>
 
-  <!-- Cargamos los scripts como módulos -->
   <script type="module" src="fisica.js"></script>
   <script type="module" src="app.js"></script>
 </body>

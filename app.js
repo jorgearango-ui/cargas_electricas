@@ -2,17 +2,18 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
-import * as Fisica from './fisica.js'; // Importamos nuestro motor
+import * as Fisica from './fisica.js';
 
 const geometrias = ["esfera_solida", "cascara_esferica", "cilindro", "linea_infinita", "anillo", "carga_puntual"];
 let geometriaActual = "esfera_solida";
 let pasoIndice = 0;
 
-// Parámetros interactivos (valores por defecto)
+// Parámetros interactivos
 const params = {
-  Q: 2e-6,
-  R: 1.0,
+  Q_base: 2.0, // En microculombios (μC)
+  signo_Q: 1,
   r: 0.5,
+  R: 1.0,
   L: 1.0,
   a: 0.5,
   x: 1.0
@@ -39,15 +40,13 @@ function initThree() {
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
 
-  // Luces y Rejilla
   scene.add(new THREE.AmbientLight(0xffffff, 0.6));
   const dir = new THREE.DirectionalLight(0xffffff, 0.8);
   dir.position.set(5, 10, 7);
   scene.add(dir);
   scene.add(new THREE.GridHelper(10, 20, 0x2a3660, 0x1a2340));
-
-  // Ejes
   scene.add(new THREE.AxesHelper(3));
+  
   crearLetra('X', '#ff4444', 3.5, 0, 0);
   crearLetra('Y', '#44ff44', 0, 3.5, 0);
   crearLetra('Z', '#4444ff', 0, 0, 3.5);
@@ -72,8 +71,8 @@ function crearLetra(texto, color, x, y, z) {
   ctx.font = 'bold 80px Arial'; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(texto, 64, 64);
   const textura = new THREE.CanvasTexture(canvas);
-  const material = new THREE.SpriteMaterial({ map: textura, depthTest: false });
-  const sprite = new THREE.Sprite(material);
+  const mat = new THREE.SpriteMaterial({ map: textura, depthTest: false });
+  const sprite = new THREE.Sprite(mat);
   sprite.position.set(x, y, z);
   sprite.scale.set(0.8, 0.8, 1);
   scene.add(sprite);
@@ -94,53 +93,59 @@ function generarPasos() {
   pasoIndice = 0;
   let pasos = [];
   let res;
+  let Q_actual = params.Q_base * params.signo_Q * 1e-6; // Convertir a Coulombs
 
   switch (geometriaActual) {
     case "esfera_solida":
-      res = Fisica.calcularEsfera(params.r, params.R, params.Q);
+      res = Fisica.calcularEsfera(params.r, params.R, Q_actual);
       pasos = [
-        { titulo: "Esfera sólida", latex: "\\rho = \\frac{Q}{\\frac{4}{3}\\pi R^3}", texto: "La esfera tiene una densidad uniforme.", accion: "esfera", res },
-        { titulo: "Ley de Gauss", latex: "\\oint \\vec{E}\\cdot d\\vec{A} = \\frac{Q_{enc}}{\\varepsilon_0}", texto: "Aplicamos Gauss.", accion: "esfera", res },
+        { titulo: "Esfera sólida", latex: "\\rho = \\frac{Q}{\\frac{4}{3}\\pi R^3}", texto: "Esfera con densidad uniforme.", accion: "esfera", res },
         { titulo: `Campo ${res.condicion}`, latex: res.latex, texto: `El campo es ${res.E.toFixed(2)} N/C.`, accion: "vector_esfera", res }
       ];
       break;
     case "cascara_esferica":
-      res = Fisica.calcularCascara(params.r, params.R, params.Q);
+      res = Fisica.calcularCascara(params.r, params.R, Q_actual);
       pasos = [
         { titulo: "Cáscara esférica", latex: "\\sigma = \\frac{Q}{4\\pi R^2}", texto: "Carga en la superficie.", accion: "cascara", res },
         { titulo: `Campo ${res.condicion}`, latex: res.latex, texto: `El campo es ${res.E.toFixed(2)} N/C.`, accion: "vector_esfera", res }
       ];
       break;
     case "cilindro":
-      res = Fisica.calcularCilindro(params.r, params.R, params.Q, params.L);
+      res = Fisica.calcularCilindro(params.r, params.R, Q_actual, params.L);
       pasos = [
         { titulo: "Cilindro infinito", latex: "\\rho = \\frac{Q}{\\pi R^2 L}", texto: "Densidad volumétrica.", accion: "cilindro", res },
-        { titulo: `Campo ${res.condicion}`, latex: res.latex, texto: `El campo es ${res.E.toFixed(2)} N/C. Cae como 1/r.`, accion: "vector_cilindro", res }
+        { titulo: `Campo ${res.condicion}`, latex: res.latex, texto: `El campo es ${res.E.toFixed(2)} N/C.`, accion: "vector_cilindro", res }
       ];
       break;
     case "linea_infinita":
-      res = Fisica.calcularLineaInfinita(params.r, params.Q, params.L);
+      res = Fisica.calcularLineaInfinita(params.r, Q_actual, params.L);
       pasos = [
         { titulo: "Línea infinita", latex: "\\lambda = \\frac{Q}{L}", texto: "Densidad lineal.", accion: "linea", res },
         { titulo: "Campo", latex: res.latex, texto: `El campo es ${res.E.toFixed(2)} N/C.`, accion: "vector_linea", res }
       ];
       break;
     case "anillo":
-      res = Fisica.calcularAnillo(params.x, params.a, params.Q);
+      res = Fisica.calcularAnillo(params.x, params.a, Q_actual);
       pasos = [
         { titulo: "Anillo", latex: "\\lambda = \\frac{Q}{2\\pi a}", texto: "Carga en el anillo.", accion: "anillo", res },
         { titulo: "Campo en el eje", latex: res.latex, texto: `El campo es ${res.E.toFixed(2)} N/C.`, accion: "vector_anillo", res }
       ];
       break;
     case "carga_puntual":
+      const q1 = parseFloat(document.getElementById("c1-q").value) * parseFloat(document.getElementById("c1-signo").value) * 1e-6;
+      const p1 = [
+        parseFloat(document.getElementById("c1-x").value),
+        parseFloat(document.getElementById("c1-y").value),
+        parseFloat(document.getElementById("c1-z").value)
+      ];
       const cargas = [
-        { q: 2e-6, pos: [0, 0, 0] },
-        { q: -1e-6, pos: [1, 0, 0] },
-        { q: 1e-6, pos: [0, 1, 0] }
+        { q: q1, pos: p1 },
+        { q: -1e-6, pos: [1, 0, 0] }, // Fija por ahora
+        { q: 1e-6, pos: [0, 1, 0] }   // Fija por ahora
       ];
       res = Fisica.calcularCargasPuntuales(cargas, [1, 1, 0]);
       pasos = [
-        { titulo: "Sistema de cargas", latex: "\\vec{E}_{total} = \\sum \\vec{E}_i", texto: "Superposición de 3 cargas.", accion: "cargas", res }
+        { titulo: "Sistema de cargas", latex: "\\vec{E}_{total} = \\sum \\vec{E}_i", texto: "Superposición de cargas puntuales.", accion: "cargas", res }
       ];
       break;
   }
@@ -168,42 +173,36 @@ function renderizarPaso() {
 
 function dibujarPasoVisual(paso) {
   limpiarEscena();
+  let Q_actual = params.Q_base * params.signo_Q * 1e-6;
   
   switch (paso.accion) {
-    case "esfera":
-      dibujarEsfera(params.R);
-      break;
+    case "esfera": dibujarEsfera(params.R); break;
     case "vector_esfera":
       dibujarEsfera(params.R);
-      dibujarFlecha(new THREE.Vector3(params.r, 0, 0), new THREE.Vector3(1,0,0), paso.res.E / 1000, 0x00ff88);
+      if (paso.res.E > 0.001) dibujarFlecha(new THREE.Vector3(params.r, 0, 0), new THREE.Vector3(Math.sign(Q_actual),0,0), Math.abs(paso.res.E) / 1000, Q_actual >= 0 ? 0x00ff88 : 0x4488ff);
       break;
-    case "cascara":
-      dibujarEsfera(params.R, true);
-      break;
-    case "cilindro":
-      dibujarCilindro(params.R, params.L);
-      break;
+    case "cascara": dibujarEsfera(params.R, true); break;
+    case "cilindro": dibujarCilindro(params.R, params.L); break;
     case "vector_cilindro":
       dibujarCilindro(params.R, params.L);
-      dibujarFlecha(new THREE.Vector3(params.r, 0, 0), new THREE.Vector3(1,0,0), paso.res.E / 1000, 0x00ff88);
+      if (paso.res.E > 0.001) dibujarFlecha(new THREE.Vector3(params.r, 0, 0), new THREE.Vector3(Math.sign(Q_actual),0,0), Math.abs(paso.res.E) / 1000, Q_actual >= 0 ? 0x00ff88 : 0x4488ff);
       break;
-    case "linea":
-      dibujarLineaInfinita(params.L);
-      break;
+    case "linea": dibujarLineaInfinita(params.L); break;
     case "vector_linea":
       dibujarLineaInfinita(params.L);
-      dibujarFlecha(new THREE.Vector3(params.r, 0, 0), new THREE.Vector3(1,0,0), paso.res.E / 1000, 0x00ff88);
+      if (paso.res.E > 0.001) dibujarFlecha(new THREE.Vector3(params.r, 0, 0), new THREE.Vector3(Math.sign(Q_actual),0,0), Math.abs(paso.res.E) / 1000, Q_actual >= 0 ? 0x00ff88 : 0x4488ff);
       break;
-    case "anillo":
-      dibujarAnillo(params.a);
-      break;
+    case "anillo": dibujarAnillo(params.a); break;
     case "vector_anillo":
       dibujarAnillo(params.a);
-      dibujarFlecha(new THREE.Vector3(params.x, 0, 0), new THREE.Vector3(1,0,0), paso.res.E / 1000, 0x00ff88);
+      if (paso.res.E > 0.001) dibujarFlecha(new THREE.Vector3(params.x, 0, 0), new THREE.Vector3(Math.sign(Q_actual),0,0), Math.abs(paso.res.E) / 1000, Q_actual >= 0 ? 0x00ff88 : 0x4488ff);
       break;
     case "cargas":
       paso.res.pasos.forEach(c => dibujarCarga(c.q, c.r_i));
-      dibujarFlecha(new THREE.Vector3(0,0,0), new THREE.Vector3(paso.res.E_total.x, paso.res.E_total.y, paso.res.E_total.z).normalize(), paso.res.magnitud / 1000, 0x00ff88);
+      let E_vec = new THREE.Vector3(paso.res.E_total.x, paso.res.E_total.y, paso.res.E_total.z);
+      if (E_vec.length() > 0.001) {
+        dibujarFlecha(new THREE.Vector3(0,0,0), E_vec.clone().normalize(), paso.res.magnitud / 1000, 0x00ff88);
+      }
       break;
   }
 }
@@ -255,10 +254,10 @@ function dibujarFlecha(origen, dir, longitud, color) {
 function initUI() {
   const contenedor = document.getElementById("selector-geometrias");
   const etiquetas = {
-    "esfera_solida": "Esfera sólida",
+    "esfera_solida": "Esfera",
     "cascara_esferica": "Cáscara",
     "cilindro": "Cilindro",
-    "linea_infinita": "Línea infinita",
+    "linea_infinita": "Línea",
     "anillo": "Anillo",
     "carga_puntual": "Cargas"
   };
@@ -271,16 +270,64 @@ function initUI() {
       document.querySelectorAll("#selector-geometrias button").forEach(b => b.classList.remove("activo"));
       btn.classList.add("activo");
       geometriaActual = nombre;
+      
+      // Mostrar/ocultar paneles
+      if (nombre === "carga_puntual") {
+        document.getElementById("panel-continuas").style.display = "none";
+        document.getElementById("panel-puntuales").style.display = "block";
+      } else {
+        document.getElementById("panel-continuas").style.display = "block";
+        document.getElementById("panel-puntuales").style.display = "none";
+      }
+
       pasosActuales = generarPasos();
       renderizarPaso();
     };
     contenedor.appendChild(btn);
   });
 
+  // Conectar Sliders
+  const actualizarTodo = () => {
+    pasosActuales = generarPasos();
+    pasoIndice = 0; // Reiniciar al paso 1
+    renderizarPaso();
+  };
+
+  document.getElementById("slider-Q").oninput = (e) => { 
+    document.getElementById("val-Q").textContent = e.target.value; 
+    params.Q_base = parseFloat(e.target.value); 
+    actualizarTodo(); 
+  };
+  document.getElementById("select-signo-Q").onchange = (e) => { 
+    params.signo_Q = parseInt(e.target.value); 
+    actualizarTodo(); 
+  };
+  document.getElementById("slider-r").oninput = (e) => { 
+    document.getElementById("val-r").textContent = e.target.value; 
+    params.r = parseFloat(e.target.value); 
+    actualizarTodo(); 
+  };
+  document.getElementById("slider-R").oninput = (e) => { 
+    document.getElementById("val-R").textContent = e.target.value; 
+    params.R = parseFloat(e.target.value); 
+    actualizarTodo(); 
+  };
+  document.getElementById("slider-L").oninput = (e) => { 
+    document.getElementById("val-L").textContent = e.target.value; 
+    params.L = parseFloat(e.target.value); 
+    actualizarTodo(); 
+  };
+
+  // Conectar inputs de Cargas Puntuales
+  ["c1-x", "c1-y", "c1-z", "c1-q", "c1-signo"].forEach(id => {
+    document.getElementById(id).oninput = actualizarTodo;
+    document.getElementById(id).onchange = actualizarTodo;
+  });
+
   document.getElementById("btn-anterior").onclick = () => { if (pasoIndice > 0) { pasoIndice--; renderizarPaso(); } };
   document.getElementById("btn-siguiente").onclick = () => { if (pasoIndice < pasosActuales.length - 1) { pasoIndice++; renderizarPaso(); } };
   
-  // Iniciar con la esfera
+  // Iniciar
   document.querySelectorAll("#selector-geometrias button")[0].classList.add("activo");
   pasosActuales = generarPasos();
   renderizarPaso();

@@ -2,7 +2,6 @@
 export const K = 9e9;
 export const EPS0 = 8.854e-12;
 
-// --- GEOMETRÍAS ---
 export function calcularEsfera(r, R, Q) {
   let E, latex, condicion;
   if (r < R) {
@@ -71,7 +70,7 @@ export function calcularCargasPuntuales(cargas, puntoP) {
     const r2 = dx*dx + dy*dy + dz*dz;
     const modulo = Math.sqrt(r2);
     
-    if (modulo === 0) return; // Evitar división por cero
+    if (modulo === 0) return;
     
     const Ex = K * c.q * dx / Math.pow(modulo, 3);
     const Ey = K * c.q * dy / Math.pow(modulo, 3);
